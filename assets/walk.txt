@@ -1,0 +1,9 @@
+<g stroke="#170f18" stroke-width="1" fill="#eea12d"><ellipse cx="22" cy="42" rx="17" ry="13"/>
+<path fill="#0c0a10" stroke="#655148" stroke-width=".45" d="M18 11L8 4L9 2L20 8L16 1H19L23 8L25 2H28L25 11Z"/>
+<path d="M3 27V19H5V15H9V12H14V10H27V11H33V13H37V17H40V21H42V30H39V34H34V37H27V39H14V37H9V34H6V31H4V27Z"/>
+<path fill="#ffcf4d" stroke="none" d="M14 11H27V12H33V14H36V18H39V22H41V29H36V32H28V34H17V31H13Z"/>
+<path fill="#fff9dd" d="M27 24V20H29V19H34V20H36V25H34V26H29V25H27Z"/>
+<path fill="#191321" d="M33 22h.7v1h-.7Z"/>
+<path fill="#ffe2ac" d="M37 25H42V27H48V29H51V32H49V34H45V35H35V34H32V30H34V28Z"/>
+<path stroke="#a16743" fill="none" d="M33 32H39V33H49M40 27h1"/>
+<path d="M15 43Q4 30 15 18L20 24L19 40Z"/><g fill="#ffe2ac"><path d="M7 52h15v5H5Z"><animateTransform attributeName="transform" type="translate" values="0 0;5 -2;0 0" dur=".5s" repeatCount="indefinite"/></path><path d="M23 52h15l4 5H23Z"><animateTransform attributeName="transform" type="translate" values="0 0;-5 2;0 0" dur=".5s" repeatCount="indefinite"/></path></g></g>
