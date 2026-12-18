@@ -6,6 +6,6 @@
 
 <a href="https://github.com/droxx7/josevcitorjv070707.github.io"><img width="100%" src="assets/site.svg" alt="Site Interativo — introductory website about web development"></a>
 
-<a href="https://github.com/droxx7?tab=repositories"><img width="100%" src="assets/activity.svg" alt="GitHub activity — browse public repositories"></a>
+<a href="https://github.com/droxx7?tab=repositories"><img width="100%" src="assets/activity.svg?v=2" alt="GitHub activity — browse public repositories"></a>
 
 <p align="center"><img width="112" src="assets/signature.svg" alt="droxx"></p>
