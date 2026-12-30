@@ -1,4 +1,5 @@
 from pathlib import Path
+from datetime import date
 import json, os, urllib.request, html
 
 def query(q):
@@ -20,7 +21,7 @@ def render(user):
     gold='#edc77f'
     ink='#f7f1e6'
     muted='#aab1bd'
-    out=['<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="965" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1080 965"><rect x="1" y="1" width="1078" height="963" rx="22" fill="#0b0e14" stroke="#2b3039" stroke-width="2"/><g font-family="monospace">']
+    out=['<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1060" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1080 1060"><rect x="1" y="1" width="1078" height="1058" rx="22" fill="#0b0e14" stroke="#2b3039" stroke-width="2"/><g font-family="monospace">']
     def label(x,y,v,z=25,c=gold,anchor='start'):
         out.append(f'<text x="{x}" y="{y}" text-anchor="{anchor}" fill="{c}" font-size="{z}">{html.escape(str(v))}</text>')
     def box(x,y,w,h,c,r=3):
@@ -28,7 +29,7 @@ def render(user):
     label(38,52,'03   /   ACTIVITY')
     label(1040,52,'TRAILING YEAR',23,muted,'end')
     series=[sum(d['contributionCount'] for d in w['contributionDays']) for w in weeks]
-    for i,(k,v) in enumerate([('Contributions',sum(series)),('Commits',col['totalCommitContributions']),('Pull requests',col['totalPullRequestContributions']),('Active days',sum(d['contributionCount']>0 for w in weeks for d in w['contributionDays']))]):
+    for i,(k,v) in enumerate([('Contributions',sum(series)),('Public commits',col['totalCommitContributions']),('Public PRs',col['totalPullRequestContributions']),('Active days',sum(d['contributionCount']>0 for w in weeks for d in w['contributionDays']))]):
         label(38+258*i,137,v,56,ink)
         label(38+258*i,181,k,25,muted)
     label(38,258,'Weekly contributions',29,ink)
@@ -56,12 +57,28 @@ def render(user):
         label(start+465,line,f'{fraction:.1%}' if fraction>=.001 else '<0.1%',25,colors[i],'end')
     if not values:label(38,590,'No public language data',24,muted)
     label(38,707,'Contribution map',29,ink)
-    label(1040,707,str(len(repos))+' public non-fork repos',23,muted,'end')
+    last=date.fromisoformat(weeks[-1]['contributionDays'][-1]['date'])
+    label(1040,707,last.strftime('Through %d %b %Y'),23,muted,'end')
+    levels={'NONE':'#1e2430','FIRST_QUARTILE':'#876635','SECOND_QUARTILE':'#be914a',
+            'THIRD_QUARTILE':'#e3b756','FOURTH_QUARTILE':'#ffe2a3'}
+    pitch=950/len(weeks)
+    for row,name in [(1,'Mon'),(3,'Wed'),(5,'Fri')]:
+        label(38,883+row*18,name,19,muted)
     for i,w in enumerate(weeks):
+        x=round(88+i*pitch)
         for d in w['contributionDays']:
+            day=date.fromisoformat(d['date'])
+            if day.day==1 and x<=998:
+                label(x,848,day.strftime('%b'),20,muted)
             n=d['contributionCount']
-            color=['#1e2430','#876635','#be914a','#e3b756','#ffe2a3'][min(4,n.bit_length())]
-            box(round(38+i*step),798+d['weekday']*18,round(step)-4,15,color)
+            out.append(f'<g><title>{day}: {n}</title>')
+            box(x,870+d['weekday']*18,round(pitch)-3,15,levels[d['contributionLevel']])
+            out.append('</g>')
+    label(38,1030,'Public profile  /  github.com/droxx7',20,muted)
+    label(828,1030,'Less',20,muted,'end')
+    for i,color in enumerate(levels.values()):
+        box(844+23*i,1015,16,16,color)
+    label(1038,1030,'More',20,muted,'end')
     sprite=Path('assets/walk.txt').read_text()
     out.append('<defs><g id="duck">'+sprite+'</g></defs>')
     out.append('<g transform="translate(38 737)"><g><animateTransform attributeName="transform" type="translate" values="0 0;470 0;470 0;947 0;947 0;470 0;470 0;0 0;0 0" keyTimes="0;.2;.24;.44;.5;.7;.74;.94;1" dur="24s" repeatCount="indefinite"/>')
@@ -72,6 +89,6 @@ def render(user):
     Path('assets/activity.svg').write_text(''.join(out)+'</g></svg>')
 
 if __name__=='__main__':
-    user=query("""{user(login:"droxx7"){contributionsCollection{totalCommitContributions totalPullRequestContributions contributionCalendar{weeks{contributionDays{weekday contributionCount}}}} repositories(first:100,ownerAffiliations:[OWNER],privacy:PUBLIC,isFork:false){pageInfo{hasNextPage} nodes{stargazerCount languages(first:100){edges{size node{name}}}}}}}""")
+    user=query("""{user(login:"droxx7"){contributionsCollection{totalCommitContributions totalPullRequestContributions contributionCalendar{weeks{contributionDays{date weekday contributionCount contributionLevel}}}} repositories(first:100,ownerAffiliations:[OWNER],privacy:PUBLIC,isFork:false){pageInfo{hasNextPage} nodes{stargazerCount languages(first:100){edges{size node{name}}}}}}}""")
     if user['repositories']['pageInfo']['hasNextPage']: raise RuntimeError('Add repository pagination')
     render(user)
